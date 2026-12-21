@@ -28,8 +28,11 @@ html{background:#a7946e}
 #edgeT{top:0}#edgeB{bottom:0}
 /* phones: let each slide's artwork run down behind the browser's bottom toolbar (--tb = the hidden strip), keeping buttons above it */
 :root{--tb:0px}
-html:not(.framed){--tb:max(0px,calc(100lvh - 100dvh))}
-html:not(.framed) #deck{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh}
+
+html:not(.framed) #deck{position:fixed;inset:0;height:auto}
+/* if a slide does not fit (short screens, in-app browsers), let it scroll instead of cutting off */
+.pg:not(#cover):not(#end){overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pg::-webkit-scrollbar{display:none}
 
 html.framed #edgeT,html.framed #edgeB{display:none}
 /* on tablets and computers, show the phone layout as a phone-sized screen, scaled to fit */
@@ -411,13 +414,7 @@ addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX/K-drag.x;i
 addEventListener('pointerup',()=>{drag=null});addEventListener('pointercancel',()=>{drag=null});
 pan.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
 addEventListener('resize',layout);
-/* hidden strip under the browser's toolbar: measured, so in-app browsers (WhatsApp, Instagram) with solid bars never cut off buttons */
-(function(){const mk=h=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:-9px;top:0;width:1px;visibility:hidden;pointer-events:none;height:'+h;document.body.appendChild(d);return d};
-  const pl=mk('100vh'),pd=mk('100vh');pl.style.height='100lvh';pd.style.height='100dvh';let last=-1;
-  function tb(){const R=document.documentElement;if(R.classList.contains('framed')){R.style.setProperty('--tb','0px');return}
-    const L=Math.max(pl.offsetHeight,innerHeight),vis=Math.min(innerHeight,pd.offsetHeight||innerHeight,document.documentElement.clientHeight||innerHeight);
-    const t=Math.max(0,Math.round(L-vis));if(t!==last){last=t;R.style.setProperty('--tb',t+'px');layout()}}
-  tb();addEventListener('resize',tb);addEventListener('orientationchange',()=>setTimeout(tb,300));addEventListener('pageshow',tb);setTimeout(tb,500);setTimeout(tb,1500)})();
+
 addEventListener('keydown',e=>{if(!$('eco').classList.contains('on'))return;if(e.key==='ArrowLeft')$('arL').click();if(e.key==='ArrowRight')$('arR').click()});
 
 const LIFE=[
