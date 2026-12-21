@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weed or not?</title>
+<meta name="description" content="A playable story about weeds and the worlds they hold up. Spot the creatures living in a roadside patch, move purslane from a cricket ground to a kitchen to a meadow, then grow a pioneer vine on a storm-hit beach and set invasive lantana loose in a forest to see what each one does to the land.">
+<meta property="og:title" content="Weed or not?">
+<meta property="og:description" content="A playable story about weeds and the worlds they hold up. Spot the creatures living in a roadside patch, move purslane from a cricket ground to a kitchen to a meadow, then grow a pioneer vine on a storm-hit beach and set invasive lantana loose in a forest to see what each one does to the land.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A playable story about weeds and the worlds they hold up. Spot the creatures living in a roadside patch, move purslane from a cricket ground to a kitchen to a meadow, then grow a pioneer vine on a storm-hit beach and set invasive lantana loose in a forest to see what each one does to the land.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Antic&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--h1:18.6px;--h1lh:26px;--h1ls:-.025em;--sub:13.3px;--sublh:18px;--txt:13.3px;--txtlh:18.3px;--btn:14px;--ls:0em;--tp:11.4px;--sg:5.1px;--bp:12px;--pp:12.7px;--pg:8.9px;--mustard:#e2b024;--brown:#3b2a1f;--cream:#f7f0de;--soft:#6b5a4a;--leaf:#4c6b2a;--rust:#8a3b2b;--hd:Boldonse,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+/* on tablets and computers, show the phone layout as a phone-sized screen, scaled to fit */
+html.framed,html.framed body{background:#211c17;overflow:hidden}
+html.framed #deck{position:fixed;left:50%;top:50%;width:393px;height:852px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;overflow:hidden;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+html.framed .pg{padding-top:23px;padding-bottom:17px}
+body{margin:0;background:#a29a89;color:var(--brown);font:400 17px/1.35 Antic,"Trebuchet MS",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:var(--hd);font-weight:800;font-size:var(--h1);line-height:var(--h1lh);letter-spacing:var(--h1ls);margin:0;color:var(--brown)}
+p{margin:0}
+img{display:block;width:100%;height:auto}
+button{font:400 var(--btn)/1.1 Antic,sans-serif;letter-spacing:-.01em;-webkit-text-stroke:.35px currentColor;color:var(--brown);cursor:pointer;min-height:43px;border-radius:14px;border:1.5px solid var(--brown);background:transparent;padding:6px 10px;text-align:left;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--brown);outline-offset:3px}section:focus{outline:none}
+button.on{background:var(--brown);color:var(--mustard)}
+.row{display:flex;flex-wrap:wrap;gap:17.5px}.row>button{flex:0 1 118px;min-width:118px}
+#deck{height:100vh;height:100dvh;position:relative}
+.pg{display:none;position:relative;height:100%;flex-direction:column;gap:12px;overflow:hidden;padding:max(23px,env(safe-area-inset-top)) 0 max(17px,env(safe-area-inset-bottom));background:var(--tx,#a29a89) center/cover}
+.pg.on{display:flex;animation:fadein .5s}
+.ttl{position:relative;z-index:1;flex:none;background:var(--mustard);width:fit-content;min-width:188.3px;max-width:min(calc(100% - 64px),360px);margin:0 auto;padding:var(--tp) 14px var(--bp);text-align:center}
+.ttl p{margin:var(--sg) auto 0;max-width:142px;letter-spacing:var(--ls);font-size:9.2px;line-height:12.3px}
+.panel{position:relative;z-index:1;flex:none;background:var(--mustard);width:calc(100% - 36px);max-width:600px;margin:0 auto;padding:var(--pp,14px) 14px 15.5px;font-size:var(--txt);line-height:var(--txtlh);letter-spacing:var(--ls)}
+.panel p{margin-bottom:var(--pg,10px)}
+.fill{flex:1 1 0;min-height:0}
+@media (max-height:700px){.pg{gap:9px}}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+/* decide before first paint: phones use the screen as is; wider screens get the phone frame */
+(function(){const d=document.documentElement;window.K=1;
+  window.fitFrame=function(){const W=innerWidth,H=innerHeight,phone=W<600&&W/H<.75;
+    d.classList.toggle('framed',!phone);window.K=phone?1:Math.min(W/393,H/852)*.94;d.style.setProperty('--k',window.K)};
+  fitFrame();addEventListener('resize',fitFrame)})();
+</script>
+<main id="deck">
+
+<style>
+#cover{background:#8d7e62}
+
+#cover .ttl{width:188.3px;margin-top:16.3px}
+.art{position:absolute;inset:-4%;overflow:hidden;pointer-events:none}
+.stage{position:absolute;height:101%;aspect-ratio:1080/1350;left:58%;top:10%;transform:translate(-58%,-10%)}
+.stage>img{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}.stage canvas.ready{opacity:1}
+</style>
+<section class="pg" id="cover">
+  <div class="art" aria-hidden="true"><div class="stage" id="stage"><img id="coverImg" src="img/cover.webp" alt="" width="1080" height="1350"><canvas id="sway"></canvas></div></div>
+  <div class="ttl"><h1>Weed<br>or not?</h1><p>A playable story about the plants we pull out, and the worlds they hold up</p></div>
+  <div class="fill"></div>
+  <div class="panel">
+    <p id="coverQ" aria-live="polite">Plants like this are usually the first to be cut, cleared or sprayed. What would you do?</p>
+    <div class="row"><button id="bSpray">Spray it</button><button id="bLook">Look closer</button></div>
+  </div>
+</section>
+
+<style>
+#eco{background:#4f5524;padding-top:max(20.3px,env(safe-area-inset-top));gap:13.3px}
+.pan{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.world{position:absolute;left:0;top:0;will-change:transform}
+.world.ease{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.world img,.world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter 1.2s}
+.world video{opacity:0;transition:opacity .4s,filter 1.2s}.world video.ready{opacity:1}
+.world.sprayed img,.world.sprayed video{filter:grayscale(1) brightness(.75) contrast(.9)}
+#patch{position:absolute;inset:0}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;border-radius:50%;background:transparent;min-height:0}
+.spot::after{content:"";position:absolute;inset:8px;border-radius:50%;border:3px solid rgba(255,240,190,.95);box-shadow:0 0 10px rgba(255,240,190,.7);animation:pulse 2.2s infinite}
+.spot.found::after{border-color:var(--mustard);background:rgba(226,176,36,.3);box-shadow:none;animation:none}
+.world.sprayed .spot{opacity:0;pointer-events:none;transition:opacity .8s}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.95}50%{transform:scale(1.05);opacity:.4}}
+.top{padding:13.7px 13.7px 14px}
+.lbl{display:block;font:400 9.3px/13px var(--hd);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:8px}
+.top p{margin:0!important}
+.pill{position:relative;z-index:1;flex:none;align-self:flex-start;margin-left:18.3px;background:var(--mustard);border-radius:15px;height:44.7px;padding:0 13.7px;display:flex;align-items:center;gap:.3em;font-size:13.3px}
+.pill b{font:400 9.5px/1 var(--hd)}
+.arw{position:absolute;z-index:2;top:53.4%;width:39px;height:57px;margin-top:-28.5px;padding:0;border:0;min-height:0;border-radius:0;background:none;transition:opacity .3s}
+.arw::before{content:"";position:absolute;inset:-12px -10px}
+.arw svg{display:block;width:100%;height:100%;overflow:visible}
+.arw.l{left:19.7px}.arw.r{right:12px}
+.arw:disabled{opacity:.25;cursor:default}
+.arw.hint svg{animation:glow 1.4s ease-in-out infinite}
+.arw.l.hint{--nx:-5px}.arw.r.hint{--nx:5px}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(255,236,170,.95));transform:translateX(var(--nx))}}
+.fact{min-height:62px;margin-bottom:10.7px}
+.fact b{font:400 12.9px/1 var(--hd);display:block;margin:4px 0 6px}
+</style>
+<section class="pg" id="eco">
+  <div class="pan" id="pan"><div class="world" id="world">
+    <img id="ecoImg" src="img/eco-full.webp" alt="A close-up of a weedy patch: tall dandelions and grass over brown soil, full of butterflies, moths, ladybirds, bees, a snail, birds, ants, a grasshopper and tiny mushrooms." width="1080" height="1350">
+    <video id="ecoVid" src="img/eco-loop.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video><div id="patch"></div>
+  </div></div>
+  <div class="panel top"><b class="lbl">Look closer</b><p>This tiny patch is a full ecosystem. Tap the glowing circles. Use the arrows to look around.</p></div>
+  <div class="pill" aria-live="polite">Found <b id="count">0</b> of <b>8</b></div>
+  <button class="arw l hint" id="arL" aria-label="Look left"><svg viewBox="0 0 39 57"><polyline points="34,4 8,28.5 34,53" fill="none" stroke="#fff" stroke-width="11"/></svg></button>
+  <button class="arw r hint" id="arR" aria-label="Look right"><svg viewBox="0 0 39 57"><polyline points="5,4 31,28.5 5,53" fill="none" stroke="#fff" stroke-width="11"/></svg></button>
+  <div class="fill"></div>
+  <div class="panel">
+    <div class="fact" id="fact" aria-live="polite"></div>
+    <div class="row"><button id="bClear">Spray the patch</button><button data-next>Continue</button></div>
+  </div>
+</section>
+
+<style>
+#human{background:#cfc79a;padding-top:max(20.3px,env(safe-area-inset-top));gap:13.3px}
+.scene{position:absolute;inset:0}
+.scene>div{position:absolute;inset:0;overflow:hidden}
+#kitImg{inset:auto;object-fit:fill;transition:top .35s ease}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#human{gap:25.7px}
+.hum{padding-bottom:14.6px}
+.hum .lbl{margin-bottom:6.3px}
+.hum p{margin:0!important}
+.sld{margin:10px 8px 0 0}
+.sld input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;touch-action:none;cursor:grab}
+.sld input::-webkit-slider-runnable-track{height:2px;background:var(--brown)}
+.sld input::-moz-range-track{height:2px;background:var(--brown)}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-11px;border-radius:50%;background:var(--brown);border:3px solid var(--cream);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.sld input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--brown);border:3px solid var(--cream)}
+.sld input:focus-visible{outline:2px solid var(--brown);outline-offset:4px}
+.dhint{font-size:13.3px;line-height:18px;margin-bottom:2px;transition:opacity .4s}
+.dhint span{display:inline-block;font-family:Antic,sans-serif;font-size:13px;animation:poke 1.1s ease-in-out infinite}
+@keyframes poke{50%{transform:translateX(6px)}}
+.dhint.gone span{animation:none;opacity:0}
+.sld.hinting input::-webkit-slider-thumb{animation:thumbglow 1.1s ease-in-out infinite}
+@keyframes thumbglow{50%{box-shadow:0 0 0 5px rgba(255,246,210,.75),0 0 14px 4px rgba(255,236,170,.9)}}
+.ticks{display:flex;justify-content:space-between;font-size:10px;line-height:13px;margin-top:6px}
+.ticks span{flex:1;text-align:center;opacity:.7;transition:opacity .3s}
+.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}
+.ticks span.on{opacity:1}
+.vcard{position:relative;z-index:1;align-self:flex-start;margin-left:17.7px;width:207.6px;background:var(--mustard);padding:13px 12px 14.7px 14px;font-size:13.3px;line-height:18px}
+.vcard b{display:block;font:400 9.5px/14px var(--hd);margin-bottom:5.3px}
+.vcard p{margin:0 0 8.7px;min-height:54px}
+.vcard button{width:117.3px}
+.nudge{animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(255,246,210,0);background:transparent}50%{box-shadow:0 0 0 3px rgba(255,246,210,.9),0 0 18px 6px rgba(255,236,170,.85);background:rgba(255,246,210,.35)}}
+</style>
+<section class="pg" id="human">
+  <div class="scene" id="scene" aria-hidden="true">
+    <div><img src="img/pur-pitch.webp" alt="" width="900" height="2107" style="object-position:50% 75%"></div>
+    <div style="opacity:0"><img id="kitImg" src="img/pur-kitchen.webp" alt="" width="900" height="2485"></div>
+    <div style="opacity:0"><img src="img/pur-meadow.webp" alt="" width="900" height="1951"></div>
+  </div>
+  <div class="panel top hum"><b class="lbl" id="humLbl">So, is it a weed?</b><p id="humTxt">Weed is not a biological category. It's a human one.</p>
+    <div class="sld"><div class="dhint" id="dragHint">Meet purslane. Drag the slider to move it around <span>→</span></div><input type="range" id="place" min="0" max="2" step="0.01" value="0" aria-label="Where is the purslane growing?" aria-valuetext="Cricket ground">
+      <div class="ticks"><span>Cricket ground</span><span>Kitchen</span><span>Meadow</span></div></div>
+  </div>
+  <div class="vcard" aria-live="polite"><b id="vTitle"></b><p id="vText"></p><button data-next id="humNext">Continue</button></div>
+</section>
+
+<style>
+#kinds{background:#9dbba3 url(img/spread.webp) 50% 0/cover no-repeat;padding-top:max(20px,env(safe-area-inset-top))}
+.ktop{padding:12.3px 13.7px 12.7px;font-size:12.9px;letter-spacing:-.005em;line-height:15px;-webkit-text-stroke:.3px currentColor}
+.ktop p{margin:0!important}
+.kcard{position:absolute;z-index:1;left:18.3px;right:18.3px;max-width:600px;margin:0 auto;background:var(--mustard);padding:14px 13.7px 14px;font-size:13.3px;line-height:18px}
+.kcard b{display:block;font:400 9.5px/14px var(--hd);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4.6px}
+#kInv{top:22.1%}#kPio{top:43%}
+</style>
+<section class="pg" id="kinds">
+  <div class="panel ktop"><p>Some plants spread fast. What matters is what they do next.</p></div>
+  <div class="kcard" id="kInv"><b>Invasives</b>take over and don't let others grow.</div>
+  <div class="kcard" id="kPio"><b>Pioneers</b>heal damaged land, then make room for others.</div>
+  <div class="fill"></div>
+  <div class="panel"><p style="margin-bottom:12px">Try being each one in the next two games.</p><div class="row"><button data-next>Let's Play</button></div></div>
+</section>
+
+<style>
+.sim{background:#9fbda2 var(--art) 50% 100%/100% auto no-repeat;padding:39.3px 0}
+#beach{--art:url(img/beach.webp)}
+#forest{--art:url(img/lantana.webp)}
+.box{position:relative;z-index:1;flex:0 0 80.1%;min-height:0;display:flex;flex-direction:column;gap:8px;background:#f6efdf;border-radius:4px;padding:12.7px 13px 12px;width:calc(100% - 78.6px);max-width:600px;margin:0 auto}
+.bt{height:18px}
+.bt h3{font:400 12.5px/18px var(--hd);text-transform:uppercase;margin:0}
+.sh{font-size:13.3px;line-height:18px;margin-top:-1px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh button{min-height:30px;padding:2px 10px;font-size:13px;border-radius:10px}
+.sh .pl{background:#ad745f;color:#fff6e6;border-color:#ad745f;animation:plglow 1.3s ease-in-out infinite}
+.sh .pl.on{animation:none;background:#7d4b37;border-color:#7d4b37}
+.pulling .grid .c.lantana{animation:tapme 1.1s ease-in-out infinite;cursor:pointer}
+@keyframes tapme{50%{box-shadow:0 0 0 2.5px #ad745f,0 0 10px 2px rgba(173,116,95,.8)}}
+@keyframes plglow{50%{box-shadow:0 0 0 3px rgba(173,116,95,.35),0 0 14px 4px rgba(173,116,95,.55)}}
+.msg{font-size:13.3px;line-height:18px;min-height:54px;margin-top:11.7px;background:#f3e3b6;border-left:4px solid #e2b024;border-radius:3px;padding:9px 10px 9px 11px}
+.msg.flash{animation:msgflash 1.1s ease-out}
+@keyframes msgflash{0%{background:#e2b024;transform:translateX(0)}12%{transform:translateX(-4px)}24%{transform:translateX(4px)}36%{transform:translateX(-2px)}48%{transform:translateX(0)}100%{background:#f3e3b6}}
+.gw{flex:1 1 0;min-height:100px;container-type:size;display:flex;justify-content:center;align-items:center}
+.grid{width:min(100cqw,100cqh);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;touch-action:manipulation}
+.c{aspect-ratio:1;border-radius:26%;border:0;padding:0;min-height:0;transition:background-color .4s}
+.c.sand{background:#e6c77f}
+.c.vine{background:radial-gradient(circle,#e27bb8 0 22%,transparent 25%),#5e9a3b}
+.c.grass{background:repeating-linear-gradient(100deg,#93b64c 0 3px,#7aa03c 3px 6px)}
+.c.shrub{background:radial-gradient(circle at 35% 40%,#5b8a46 0 30%,transparent 32%),#3c6534}
+.c.herb{background:radial-gradient(circle,#f2c12e 0 20%,transparent 23%),#6f9b3d}
+.c.sapling{background:radial-gradient(circle,#b7d48a 0 16%,transparent 19%),#2e5a2c}
+.c.lantana{background:radial-gradient(circle at 32% 35%,#e5532d 0 14%,transparent 17%),radial-gradient(circle at 68% 64%,#f0a52c 0 14%,transparent 17%),#25331f}
+.c.soil{background:#7d4b37}
+.c.pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:var(--soft);min-height:18px}
+.key span{display:flex;align-items:center;gap:5px}
+.key i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:23px;margin:0 -4px 7px -5px}
+.m{font-size:13px;color:var(--brown);line-height:14px;white-space:nowrap}
+.m strong{font:400 9.5px/14px var(--hd);color:var(--brown);float:right}
+@media (max-width:340px){.m{font-size:11.5px}.meters{gap:14px}}
+.bar{clear:both;height:7.7px;background:#e8dfc9;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .5s}
+.ctl{display:flex;gap:11.7px;margin:0 -4px 0 -4.7px}
+.ctl button{flex:0 1 116.7px;min-height:42.3px;text-align:center;padding:6px 4px;white-space:nowrap}
+.ctl .rs{flex:0 0 39.3px;padding:0;display:grid;place-items:center}
+.ctl .nx{background:#9fbda2}
+@media (max-height:700px){.sim{padding:16px 0}.box{flex:1 1 auto}.msg{margin-top:6px;min-height:0;padding:6px 8px 6px 9px}.key{font-size:12px}}
+</style>
+<section class="pg sim" id="beach">
+  <div class="box" data-sim="beach" data-title="Grow a pioneer" data-label="Next Game"></div>
+</section>
+
+<section class="pg sim" id="forest">
+  <div class="box" data-sim="forest" data-title="Set lantana loose" data-label="See results"></div>
+</section>
+
+<style>
+#diff{background:#a6c6ae;padding:max(20px,env(safe-area-inset-top)) 0 max(19px,env(safe-area-inset-bottom));gap:0}
+#diff .ktop{margin-bottom:28px}
+.cmp{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10.4px;width:calc(100% - 30.6px);max-width:600px;margin:0 auto 25px}
+.cmp>div{background:#f6efdf;border-radius:4px;padding:10.7px 9.6px 23.3px 11px;display:flex;flex-direction:column}
+.cmp b{font:400 9.2px/13px var(--hd);text-transform:uppercase;letter-spacing:-.01em}
+.cmp small{font-size:13.3px;line-height:16px;margin-top:1px}
+@media (max-height:700px){#diff .mw{margin:6px 0}#diff .ktop{margin-bottom:12px}.cmp{margin-bottom:12px}.cmp>div{padding-bottom:12px}.res{min-height:0}}
+.mw{flex:1 1 0;min-height:50px;container-type:size;display:flex;justify-content:center;align-items:center;margin:8px 0}
+#diff .mw{margin:50px 0 8px}
+.mini{width:min(148px,100cqw,100cqh);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2.5px}
+.mini i{aspect-ratio:1;border-radius:25%}
+.res{font-size:13.3px;line-height:18px;color:var(--brown);min-height:90px}
+.res p{margin:0 0 8.6px}
+.res strong{font-weight:400;-webkit-text-stroke:.55px currentColor}
+.cbar{height:8px;background:#e6dcc4;margin-top:14px}
+.cbar i{display:block;height:100%;width:0;background:#9fbda2;transition:width .8s}
+#diff .bpanel{width:calc(100% - 30.6px);padding:8px 13px 12.7px}
+#diff .bpanel p{margin-bottom:11.3px}
+#diff .bpanel button{text-align:center}
+</style>
+<section class="pg" id="diff">
+  <div class="panel ktop"><p id="diffNote"></p></div>
+  <div class="cmp">
+    <div><b>Your beach</b><small>with pioneer vine</small><div class="mw"><div class="mini" id="mgB"></div></div><div class="res" id="resB"></div><div class="cbar"><i id="cbB"></i></div></div>
+    <div><b>Your forest</b><small>with invasive lantana</small><div class="mw"><div class="mini" id="mgF"></div></div><div class="res" id="resF"></div><div class="cbar"><i id="cbF"></i></div></div>
+  </div>
+  <div class="panel bpanel">
+    <p>A pioneer makes room: it covers the wound, then others move in. An invasive takes the room and keeps it.</p>
+    <div class="row"><button data-next>Finish</button></div>
+  </div>
+</section>
+
+<style>
+#end{background:#d9e1fe url(img/tx-lilac.webp) center/cover;padding:max(20px,env(safe-area-inset-top)) 0 0;gap:0}
+#end .walk{position:absolute;left:50%;bottom:-2%;height:76%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
+.epanel{position:relative;z-index:1;background:#9fbda2;width:calc(100% - 36.6px);max-width:600px;margin:0 auto;padding:13.4px 13.4px 12px;font-size:13.3px;line-height:18px}
+.epanel b{display:block;font:400 9.3px/14px var(--hd);margin-bottom:6.6px}
+.epanel p{margin:0 0 6px}
+.epanel button,.made{text-align:center}
+.epanel .row{margin-left:-3.7px}
+.made{display:block;color:var(--brown);text-decoration:none;position:relative;z-index:1;align-self:center;margin-top:50.7px;background:var(--mustard);padding:12.3px 0 12.7px;width:177.6px;font-size:13.3px;line-height:15px;-webkit-text-stroke:.3px currentColor}
+.notify{position:relative;z-index:1;align-self:flex-start;margin:117px 0 0 18.3px;width:242px;background:var(--mustard);box-shadow:6px 6px 0 #ffd65d;padding:12.7px 9px 14.7px 10.4px;font-size:13.3px;line-height:18px}
+.notify form{margin-bottom:0}
+.notify p{margin:0 0 6.6px}
+.notify form{display:flex;gap:9.7px;align-items:flex-start}
+.notify input{flex:0 0 137.6px;height:33.3px;border:0;border-radius:4px;background:#f6efdf;font:16px Antic,sans-serif;color:var(--brown);padding:0 8px;min-width:0}
+.notify input:focus-visible{outline:2px solid var(--brown);outline-offset:1px}
+.notify button{flex:0 0 75px;min-height:35.3px;padding:0;text-align:center;font-size:13.3px;border-radius:10px}
+#nNote{font-size:12px;line-height:15px;margin:7px 0 0!important}#nNote:empty{display:none}
+</style>
+<section class="pg" id="end">
+  <img class="walk" src="img/walk.webp" alt="A girl and her dog walk along a pavement edged with small yellow flowers, butterflies and vines on the wall behind." width="800" height="812">
+  <div class="epanel"><b>What role is it playing here?</b><p>Ask this before calling a plant a weed. Because even messy roadsides can be holding up living worlds.</p><div class="row"><button id="bAgain">Play again</button></div></div>
+  <a class="made" href="https://wonder-yonder.com" target="_blank" rel="noopener">Made by Wonder Yonder</a>
+  <div class="notify"><p>Get notified about future playable explainers we create</p>
+    <form id="nForm"><input id="nEmail" type="email" placeholder="Your email" aria-label="Your email" autocomplete="email"><button>Notify me</button></form>
+    <p id="nNote" aria-live="polite"></p></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let S={found:[],sprayed:false,place:0};
+
+/* ---------- pages ---------- */
+const pages=[...document.querySelectorAll('.pg')];
+let cur=0;
+function go(i){cur=i;pages.forEach((p,k)=>p.classList.toggle('on',k===i));if(pages[i].id==='eco')layout();if(typeof ecoPlay==='function')ecoPlay(pages[i].id==='eco');pages[i].setAttribute('tabindex','-1');pages[i].focus({preventScroll:true})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-next]'))go(cur+1)});
+
+/* ---------- cover ---------- */
+/* live art: a WebGL pass that bends the picture through a motion mask */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function liveArt({cv,img,mask,main,page,setup}){
+  if(RM)return;
+  const gl=cv.getContext('webgl',{premultipliedAlpha:false,alpha:false});if(!gl)return;
+  try{gl.drawingBufferColorSpace='display-p3';gl.unpackColorSpace='display-p3'}catch(e){}
+  const vs=`attribute vec2 a;varying vec2 uv;void main(){uv=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
+  const fs=`precision highp float;varying vec2 uv;uniform sampler2D tx;uniform sampler2D mk;uniform float t;
+  vec2 rot(vec2 d,float a){float c=cos(a),s=sin(a);return vec2(c*d.x-s*d.y,s*d.x+c*d.y);}
+  `+main;
+  const sh=(k,src)=>{const o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+  gl.useProgram(pr);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const ut=gl.getUniformLocation(pr,'t');
+  const mk=new Image();mk.src=mask;
+  const load=(unit,el)=>{const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,el);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+  const start=()=>{
+    load(0,img);load(1,mk);gl.uniform1i(gl.getUniformLocation(pr,'tx'),0);gl.uniform1i(gl.getUniformLocation(pr,'mk'),1);
+    if(setup)setup(gl,pr);
+    const size=()=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}};
+    const t0=performance.now();let first=true;
+    const frame=now=>{
+      if($(page).classList.contains('on')&&!document.hidden){size();gl.uniform1f(ut,(now-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(first){cv.classList.add('ready');first=false}}
+      requestAnimationFrame(frame)};
+    requestAnimationFrame(frame);
+  };
+  Promise.all([img,mk].map(e=>e.decode())).then(start).catch(()=>{});
+}
+/* cover: the dandelion bends around its root, more towards the tips */
+liveArt({cv:$('sway'),img:$('coverImg'),mask:'img/cover-mask.png',page:'cover',main:`
+  const vec2 S=vec2(1080.,1350.);
+  vec2 bend(vec2 p,vec2 c,float R,float amp,float sp,float ph){
+    vec2 d=p-c;float r=length(d);float phi=atan(d.y,d.x);
+    float f=smoothstep(0.,R*.85,r)*(1.-smoothstep(R*.8,R*1.12,r));
+    float w=sin(t*sp+phi*2.+ph-r*.006)*.65+sin(t*sp*1.7+phi*3.+ph*1.3)*.35;
+    float br=1.-.01*f*sin(t*sp*1.3+phi*1.5+ph);
+    return c+rot(d,-amp*f*w)*br;
+  }
+  void main(){
+    vec2 p0=uv*S;vec2 p=p0;
+    p=bend(p,vec2(605.,775.),470.,.032,1.1,0.);
+    p=bend(p,vec2(350.,112.),85.,.07,1.4,1.);p=bend(p,vec2(612.,42.),75.,.07,1.5,2.);
+    p=bend(p,vec2(1000.,112.),85.,.07,1.3,3.);p=bend(p,vec2(37.,512.),70.,.07,1.6,4.);
+    p=bend(p,vec2(87.,1187.),90.,.07,1.2,5.);p=bend(p,vec2(257.,1275.),80.,.07,1.5,6.);
+    p=bend(p,vec2(925.,1070.),80.,.07,1.4,7.);p=bend(p,vec2(887.,1305.),80.,.07,1.3,8.);
+    p=mix(p0,p,texture2D(mk,uv).r);
+    gl_FragColor=texture2D(tx,clamp(p/S,0.,1.));
+  }`});
+const Q0=$('coverQ').textContent;
+$('bSpray').onclick=()=>{$('coverQ').textContent='Hold on! Before you spray, take a closer look at what lives here.';$('bLook').classList.add('nudge')};
+$('bLook').onclick=()=>{$('bLook').classList.remove('nudge');go(1)};
+
+/* ---------- ecosystem ---------- */
+/* the scene's animation loop plays only while this page is showing */
+const vid=$('ecoVid');
+vid.addEventListener('playing',()=>vid.classList.add('ready'));
+function ecoPlay(on){if(RM)return;if(on&&!S.sprayed){const p=vid.play();if(p)p.catch(()=>{})}else vid.pause()}
+document.addEventListener('visibilitychange',()=>ecoPlay(!document.hidden&&$('eco').classList.contains('on')));
+
+/* panning */
+const pan=$('pan'),world=$('world');let px=0,minX=0,panned=false;
+function layout(){
+  const W=pan.clientWidth,H=pan.clientHeight,s=Math.max(H/1350,W/1080),ww=1080*s,wh=1350*s;
+  world.style.width=ww+'px';world.style.height=wh+'px';world.style.top=(H-wh)/2+'px';
+  const old=minX;minX=Math.min(0,W-ww);px=old?px/old*minX:minX*.51;setX(px,false);
+}
+function setX(x,ease){px=Math.max(minX,Math.min(0,x));world.classList.toggle('ease',ease);world.style.transform=`translateX(${px}px)`;
+  $('arL').disabled=px>=-1;$('arR').disabled=px<=minX+1;$('arL').hidden=$('arR').hidden=minX>-2}
+function nudged(){if(!panned){panned=true;$('arL').classList.remove('hint');$('arR').classList.remove('hint')}}
+$('arL').onclick=()=>{nudged();setX(px+pan.clientWidth*.6,true)};
+$('arR').onclick=()=>{nudged();setX(px-pan.clientWidth*.6,true)};
+let drag=null,dragged=false;
+pan.addEventListener('pointerdown',e=>{drag={x:e.clientX/K,p:px};dragged=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX/K-drag.x;if(Math.abs(dx)>6){dragged=true;nudged()}if(dragged)setX(drag.p+dx,false)});
+addEventListener('pointerup',()=>{drag=null});addEventListener('pointercancel',()=>{drag=null});
+pan.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+addEventListener('resize',layout);
+addEventListener('keydown',e=>{if(!$('eco').classList.contains('on'))return;if(e.key==='ArrowLeft')$('arL').click();if(e.key==='ArrowRight')$('arR').click()});
+
+const LIFE=[
+ {x:75,y:395,n:'Butterfly',t:'Sips nectar here. Its caterpillars can only eat certain wild plants, like these.'},
+ {x:420,y:527,n:'Ladybird',t:'A tiny hunter. It eats aphids, the sap-sucking bugs that live on these leaves.'},
+ {x:530,y:545,n:'Bee',t:'Dandelion flowers are full of pollen and nectar, a dependable meal for bees.'},
+ {x:825,y:600,n:'Snail',t:'Munches soft leaves, and becomes food for birds in turn.'},
+ {x:700,y:820,n:'Bird',t:'Comes to hunt insects and caterpillars, and to eat seeds. Finches love dandelion seeds.'},
+ {x:355,y:912,n:'Ants',t:'Carry seeds underground and dig tunnels that let air and water into the soil.'},
+ {x:955,y:885,n:'Grasshopper',t:'Chews on leaves, and is a snack for birds, lizards and spiders.'},
+ {x:330,y:730,n:'Mushrooms',t:'Fungi break down dead leaves and turn them back into rich soil.'}
+];
+const START='<b>Who\'s in here?</b>Each glowing circle hides a living thing that needs this patch.';
+const patch=$('patch');
+patch.insertAdjacentHTML('beforeend',LIFE.map((l,i)=>`<button class="spot" data-i="${i}" style="left:${(l.x/10.8).toFixed(2)}%;top:${(l.y/13.5).toFixed(2)}%" aria-label="Hidden living thing ${i+1}"></button>`).join(''));
+/* each circle follows its creature through the animation loop (paths in % of the scene, 45 steps per loop) */
+const PATHS=[[[8.5,28.2],[7.0,29.2],[6.7,29.6],[12.9,28.6],[14.4,27.5],[9.1,27.8],[8.1,28.1],[7.6,28.2],[7.0,29.1],[10.1,28.7],[14.2,28.0],[9.9,28.3],[7.4,28.6],[6.7,29.1],[6.5,29.9],[5.3,29.0],[3.4,28.1],[5.5,28.8],[7.2,28.9],[6.6,29.1],[6.0,30.0],[6.7,29.3],[11.6,28.3],[12.6,27.6],[8.5,28.4],[7.1,28.8],[6.1,29.4],[6.0,29.8],[8.2,29.1],[12.9,27.9],[10.7,27.8],[6.7,28.9],[6.0,29.4],[5.7,29.7],[7.5,29.2],[11.7,27.6],[9.4,27.9],[6.0,29.0],[5.5,29.4],[5.0,30.0],[5.1,29.9],[6.0,28.9],[6.2,28.1],[6.0,28.5],[7.6,28.6]],[[21.4,37.1],[21.3,37.1],[21.4,37.0],[21.4,37.1],[21.1,37.1],[21.0,37.2],[20.9,37.1],[20.9,37.0],[21.0,37.0],[20.9,37.0],[20.6,37.1],[20.6,37.1],[20.8,37.0],[20.8,37.0],[20.8,37.0],[20.8,37.0],[20.8,37.1],[20.8,37.1],[20.9,37.0],[21.0,37.0],[21.1,37.0],[20.9,37.1],[20.9,37.1],[20.9,37.1],[20.8,37.2],[20.8,37.1],[20.8,37.1],[20.8,37.0],[20.7,37.0],[20.5,37.0],[20.4,37.0],[20.3,36.9],[20.3,36.8],[20.2,36.8],[20.1,36.8],[19.9,36.7],[19.7,36.7],[19.6,36.7],[19.5,36.7],[19.5,36.5],[19.4,36.5],[19.4,36.5],[19.3,36.5],[20.2,36.8],[21.5,37.1]],[[50.3,42.5],[50.0,42.7],[49.4,42.8],[48.0,42.8],[46.3,42.7],[44.2,43.1],[42.7,43.6],[42.8,43.5],[43.7,43.4],[43.4,43.3],[42.7,43.5],[43.9,43.3],[46.8,43.1],[47.9,43.2],[48.8,43.1],[49.6,42.8],[50.9,42.7],[50.5,42.6],[50.8,42.5],[50.7,42.4],[50.1,42.5],[49.2,42.6],[48.1,42.6],[47.0,42.5],[45.8,42.6],[44.7,42.9],[43.8,43.3],[44.3,43.4],[45.5,43.2],[46.3,43.1],[47.0,43.2],[47.6,43.3],[48.9,43.1],[50.0,43.0],[50.3,43.0],[50.6,42.9],[50.9,42.7],[50.4,42.7],[49.3,42.9],[48.3,43.1],[48.3,43.0],[48.4,43.0],[48.6,43.1],[49.4,42.9],[50.1,42.5]],[[75.9,44.1],[75.8,43.9],[75.9,43.9],[75.9,43.9],[75.9,44.0],[75.9,44.0],[75.9,44.0],[75.9,44.0],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.1,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.1,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.1,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.2],[76.0,44.1],[76.0,44.1],[76.1,44.1],[76.1,44.2],[76.0,44.1],[76.0,44.1],[76.0,44.1],[76.0,44.1]],[[61.4,55.6],[60.3,55.9],[57.8,56.7],[55.3,57.5],[54.2,57.9],[52.2,58.2],[47.7,59.0],[43.2,59.8],[41.2,60.2],[40.7,60.9],[39.7,62.5],[38.7,64.1],[38.3,64.8],[39.2,65.2],[41.2,66.0],[43.2,66.8],[44.1,67.1],[45.4,67.9],[48.4,69.4],[51.4,71.0],[52.7,71.8],[54.0,72.4],[56.7,73.8],[59.5,75.2],[60.7,75.8],[60.1,75.9],[58.9,76.1],[57.7,76.3],[57.1,76.4],[57.8,75.3],[59.3,72.9],[60.8,70.5],[61.4,69.4],[60.8,70.0],[59.3,71.2],[57.8,72.4],[57.1,72.9],[56.4,72.7],[54.9,72.3],[53.4,71.9],[52.7,71.8],[53.4,69.2],[54.9,63.7],[56.4,58.1],[57.1,55.6]],[[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1],[32.6,68.1]],[[88.9,65.7],[88.8,65.7],[88.9,65.6],[88.9,65.5],[88.9,65.2],[89.0,65.1],[89.1,65.0],[89.3,65.1],[89.4,65.1],[89.4,65.1],[89.5,65.0],[89.4,65.0],[89.4,65.0],[89.5,65.1],[89.5,65.2],[88.9,65.2],[89.0,65.3],[89.3,65.5],[89.2,65.5],[89.1,65.5],[89.1,65.5],[89.2,65.6],[89.2,65.6],[89.2,65.7],[89.2,65.5],[89.3,65.3],[89.3,65.2],[89.5,65.1],[89.5,65.0],[89.6,64.9],[89.6,64.8],[89.7,64.8],[89.7,64.8],[89.6,64.9],[89.6,65.0],[89.5,65.1],[89.3,65.2],[89.3,65.3],[89.2,65.4],[89.2,65.4],[89.2,65.5],[89.3,65.5],[89.3,65.5],[89.3,65.5],[89.3,65.6]],[[30.8,53.5],[30.7,53.5],[30.8,53.5],[30.9,53.6],[30.8,53.6],[30.8,53.6],[30.8,53.6],[30.8,53.5],[30.8,53.4],[30.8,53.5],[30.7,53.4],[30.7,53.5],[31.1,53.2],[30.8,53.5],[30.8,53.5],[30.8,53.6],[30.8,53.6],[30.9,53.5],[30.9,53.5],[30.9,53.5],[30.9,53.5],[30.9,53.5],[30.8,53.6],[30.8,53.6],[30.8,53.6],[30.9,53.6],[30.9,53.6],[30.8,53.6],[30.8,53.5],[30.9,53.5],[30.9,53.5],[30.9,53.6],[30.8,53.5],[30.9,53.5],[30.9,53.5],[30.9,53.6],[30.8,53.5],[30.8,53.6],[30.8,53.6],[30.9,53.6],[30.9,53.6],[30.9,53.6],[30.9,53.6],[30.9,53.6],[30.9,53.6]]];
+const spots=[...patch.querySelectorAll('.spot')];
+(function follow(){
+  if($('eco').classList.contains('on')&&vid.classList.contains('ready')&&vid.duration){
+    const f=(vid.currentTime/vid.duration)*45,i=Math.floor(f)%45,j=(i+1)%45,u=f-Math.floor(f);
+    spots.forEach((b,k)=>{const P=PATHS[k],a=P[i],c=P[j];b.style.left=(a[0]+(c[0]-a[0])*u)+'%';b.style.top=(a[1]+(c[1]-a[1])*u)+'%'});
+  }
+  requestAnimationFrame(follow);
+})();
+function drawEco(){
+  world.classList.toggle('sprayed',S.sprayed);
+  ecoPlay($('eco').classList.contains('on'));
+  patch.querySelectorAll('.spot').forEach(b=>b.classList.toggle('found',S.found.includes(+b.dataset.i)));
+  $('count').textContent=S.sprayed?0:S.found.length;
+  $('bClear').textContent=S.sprayed?'Undo spray':'Spray the patch';
+}
+patch.addEventListener('click',e=>{
+  const b=e.target.closest('.spot');if(!b)return;
+  const i=+b.dataset.i,l=LIFE[i];
+  if(!S.found.includes(i))S.found.push(i);
+  $('fact').innerHTML=`<b>${l.n}</b>${l.t}`;
+  drawEco();
+});
+$('bClear').onclick=()=>{
+  S.sprayed=!S.sprayed;
+  $('fact').innerHTML=S.sprayed?'<b>Sprayed</b>The plants are gone, and with them the food, shelter and nurseries everything else here needed.':'<b>Back again</b>Where the plants return, the insects, birds and fungi slowly follow.';
+  drawEco();
+};
+
+/* ---------- one plant, three places ---------- */
+const PLACES=[
+ {b:'Cricket ground',v:'Weed!',t:'Its fleshy stems creep across the outfield, so the groundskeeper pulls it out.',c:[241,236,175]},
+ {b:'Kitchen',v:'Dinner!',t:'Cooked with dal, it becomes kulfa saag or paruppu keerai, and it is rich in omega-3s.',c:[159,189,162]},
+ {b:'Meadow',v:'Home!',t:'Left to grow, its small yellow flowers feed bees, and birds eat its tiny seeds.',c:[113,119,89]}
+];
+const sceneImgs=[...$('scene').children],slider=$('place'),ticks=[...document.querySelectorAll('.ticks span')];
+let seen=new Set();
+function drawPlace(){
+  const v=+slider.value,n=Math.round(v);
+  sceneImgs.forEach((im,i)=>im.style.opacity=Math.max(0,1-Math.abs(v-i)));
+  ticks.forEach((t,i)=>t.classList.toggle('on',i===n));
+  slider.setAttribute('aria-valuetext',PLACES[n].b);
+  if(S.place!==n){S.place=n;$('vTitle').textContent=PLACES[n].v;$('vText').textContent=PLACES[n].t}
+  seen.add(n);
+  if(seen.size===3&&!$('humNext').dataset.done){$('humNext').dataset.done=1;$('humNext').classList.add('nudge')}
+}
+/* keep the dal bowl just below the verdict card, whatever the screen size */
+function placeKitchen(){
+  const sc=$('scene'),W=sc.clientWidth,H=sc.clientHeight;if(!W)return;
+  const k=Math.max(W/1179,H/3256),w=1179*k,h=3256*k;
+  const card=(document.querySelector('.vcard').getBoundingClientRect().bottom-sc.getBoundingClientRect().top)/K;
+  let T=card+14-.5559*h;T=Math.min(0,Math.max(H-h,T));
+  Object.assign($('kitImg').style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:T+'px'});
+}
+new ResizeObserver(placeKitchen).observe($('human'));new ResizeObserver(placeKitchen).observe(document.querySelector('.vcard'));
+slider.addEventListener('input',()=>{drawPlace();if(+slider.value>0.08)hideHint()});
+function hideHint(){$('dragHint').classList.add('gone');slider.parentNode.classList.remove('hinting')}
+
+const snap=()=>{const from=+slider.value,to=Math.round(from),t0=performance.now();
+  const step=now=>{const u=Math.min(1,(now-t0)/220);slider.value=from+(to-from)*u;drawPlace();if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+slider.addEventListener('change',snap);slider.addEventListener('pointerup',snap);
+function resetPlace(){$('dragHint').classList.remove('gone');slider.parentNode.classList.add('hinting');seen=new Set();slider.value=0;S.place=-1;delete $('humNext').dataset.done;$('humNext').classList.remove('nudge');drawPlace()}
+
+/* ---------- simulations ---------- */
+const W=8,R=8,N=W*R;
+const NAMES={sand:'Bare sand',vine:"Goat's-foot vine",grass:'Grass',herb:'Wildflower',shrub:'Shrub',sapling:'Sapling',lantana:'Lantana',soil:'Bare soil'};
+const NATIVE=['grass','herb','shrub','sapling'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nb=i=>{const x=i%W,y=(i/W)|0,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(y>0)o.push(i-W);if(y<R-1)o.push(i+W);return o};
+const count=(a,k)=>a.filter(c=>c===k).length;
+
+const CFG={
+ beach:{
+  plantOn:['sand'],plant:'vine',
+  init:()=>Array(N).fill('sand'),
+  intro:"A cyclone left this beach bare, and the wind is blowing the sand away. Tap 3 squares to plant Goat's-foot vine.",
+  idle:'Nothing holds the sand, so more of it blows away. Plant some vine first!',
+  kinds:a=>['grass','herb','shrub'].filter(k=>a.includes(k)).length,
+  cover:a=>Math.round(a.filter(c=>['grass','herb','shrub'].includes(c)).length/N*100),
+  meter:a=>{const v=Math.round(count(a,'sand')/N*100);return{l:'Bare sand',v,c:'#c9962f'}},
+  step(a,s){const n=a.slice();a.forEach((c,i)=>{
+    if(c==='sand'&&nb(i).some(j=>a[j]==='vine')&&Math.random()<.55)n[i]='vine';
+    if(c==='vine'&&s>2&&nb(i).every(j=>a[j]!=='sand')&&Math.random()<.24)n[i]=pick(['grass','herb','shrub']);
+  });return n},
+  say(a,s){const bare=count(a,'sand');return s<3?'The vine creeps over the sand. Its long runners and roots hold it in place.':bare>N*.3?'The sand is getting covered. Once it stops moving, other plants can settle in.':'Grasses, wildflowers and shrubs are back. A pioneer heals the land, then shares it.'}
+ },
+ forest:{
+  plantOn:NATIVE,plant:'lantana',
+  init:()=>Array.from({length:N},()=>pick(NATIVE)),
+  intro:'A healthy forest floor. Lantana was brought to India as a garden hedge. Tap 3 squares to let it escape.',
+  idle:'The forest is fine on its own. Plant some lantana to see what an invasive does.',
+  kinds:a=>NATIVE.filter(k=>a.includes(k)).length,
+  cover:a=>Math.round(a.filter(c=>NATIVE.includes(c)).length/N*100),
+  meter:a=>{const v=Math.round(100-count(a,'lantana')/N*100);return{l:'Light on ground',v,c:'#e2b024'}},
+  step(a,s,pull){const n=a.slice(),sens={herb:.55,sapling:.55,grass:.35,shrub:.28};
+    a.forEach((c,i)=>{
+      const L=nb(i).filter(j=>a[j]==='lantana').length;
+      if(sens[c]&&L&&Math.random()<sens[c]*(.6+.3*L))n[i]='lantana';
+      if(c==='soil')n[i]=Math.random()<(nb(i).some(j=>NATIVE.includes(a[j]))?.55:.2)?pick(NATIVE):'soil';
+    });
+    if(n.includes('lantana')&&Math.random()<.7){const f=n.map((c,i)=>NATIVE.includes(c)?i:-1).filter(i=>i>=0);if(f.length)n[pick(f)]='lantana'}
+    return n},
+  say(a,s,pull){const L=count(a,'lantana');
+    if(pull)return L===0?'Cleared! Natives are filling the gaps. Real crews return for years as birds drop new seeds.':'New season, 3 new pulls. The lantana grew back, so keep pulling!';
+    if(s===3)return 'Lantana is taking over the forest. Tap Pull it out to fight back!';
+    return L<N*.35?'Lantana pushes into its neighbours, and birds eat its berries and drop the seeds deeper in.':L<N*.75?'Thickets form. Less light reaches the ground, and wildflowers and saplings vanish first.':'A lantana thicket. Few natives are left and nothing grows in its shade. It took the space and kept it.'}
+ }
+};
+
+const SIMS={};
+function makeSim(box){
+  const id=box.dataset.sim,cfg=CFG[id];
+  box.innerHTML=`<div class="bt"><h3>${box.dataset.title}</h3></div>
+  <div class="sh"><span class="shx"></span>${id==='forest'?'<button class="pl" hidden>Pull it out</button>':''}</div>
+  <p class="msg" aria-live="polite"></p><div class="gw"><div class="grid"></div></div><div class="key"></div>
+  <div class="meters"><div class="m"><span class="ml"></span><strong class="mv"></strong><div class="bar"><i class="mb"></i></div></div>
+  <div class="m">${id==='beach'?'Other plant kinds':'Native plant kinds'}<strong class="kv"></strong><div class="bar"><i class="kb" style="background:#9fbda2"></i></div></div></div>
+  <div class="ctl"><button class="nx">Next Season</button><button data-next>${box.dataset.label}</button><button class="rs" aria-label="Start again" title="Start again"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+  const q=s=>box.querySelector(s),g=q('.grid');
+  const st={cells:[],season:0,seeds:3,pull:false,pulls:3,cfg};
+  const msg=t=>{const m=q('.msg');m.textContent=t;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')};
+  function draw(){
+    const a=st.cells;
+    if(g.children.length!==N)g.innerHTML=a.map((_,i)=>`<button class="c" data-i="${i}"></button>`).join('');
+    [...g.children].forEach((b,i)=>{const c=a[i];if(b.dataset.s!==c){b.className='c '+c+(b.dataset.s?' pop':'');b.dataset.s=c}b.setAttribute('aria-label',NAMES[c])});
+    q('.key').innerHTML=[...new Set(a)].map(c=>`<span><i class="c ${c}"></i>${NAMES[c]}</span>`).join('');
+    const m=cfg.meter(a),k=cfg.kinds(a);
+    q('.ml').textContent=m.l;q('.mv').textContent=m.v+'%';q('.mb').style.width=m.v+'%';q('.mb').style.background=id==='beach'?'#caab6a':'#e2b024';
+    q('.kv').textContent=k;q('.kb').style.width=Math.min(100,k/4*100)+'%';
+    q('.shx').textContent=`Season ${st.season} | `+(st.pull?`Pulls Left: ${st.pulls}`:`${id==='beach'?'Vines':'Lantana'} Left: ${st.seeds}`);
+    const pl=q('.pl');if(pl){pl.hidden=st.season<3&&!st.pull;pl.classList.toggle('on',st.pull);pl.textContent=st.pull?'Pulling':'Pull it out';pl.setAttribute('aria-pressed',st.pull)}
+    box.classList.toggle('pulling',st.pull&&st.pulls>0&&a.includes('lantana'));
+    drawDiff();
+  }
+  function reset(){st.cells=cfg.init();st.season=0;st.seeds=3;st.pull=false;st.pulls=3;st.k0=cfg.kinds(st.cells);st.c0=cfg.cover(st.cells);g.innerHTML='';draw();msg(cfg.intro)}
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('.c');if(!b)return;const i=+b.dataset.i,c=st.cells[i];
+    if(st.pull){
+      if(c!=='lantana')return msg(st.pulls?'Tap a glowing lantana square to pull it out.':'No pulls left. Press Next Season, then keep pulling!');
+      if(!st.pulls)return msg("No pulls left. Press Next Season, then keep pulling!");
+      st.cells[i]='soil';st.pulls--;draw();
+      return msg(!st.cells.includes('lantana')?'You pulled the last one! Press Next Season to see if it stays gone.':st.pulls?`Pulled! ${st.pulls} more this season.`:'No pulls left. Press Next Season, then keep pulling. Lantana grows back!');
+    }
+    if(!cfg.plantOn.includes(c))return msg(st.seeds?(id==='beach'?'Tap a bare sand square to plant a vine.':'Tap a square without lantana to let it escape.'):'Nothing left to plant. Press Next Season and watch.');
+    if(!st.seeds)return msg('Nothing left to plant. Press Next season and watch.');
+    st.cells[i]=cfg.plant;st.seeds--;draw();
+  });
+  q('.nx').onclick=()=>{
+    if(!st.cells.includes(cfg.plant)&&!st.pull)return msg(cfg.idle);
+    st.season++;st.cells=cfg.step(st.cells,st.season,st.pull);st.pulls=3;draw();msg(cfg.say(st.cells,st.season,st.pull));
+  };
+  q('.rs').onclick=reset;
+  const pl=q('.pl');if(pl)pl.onclick=()=>{if(st.pull)return msg('Tap the glowing lantana squares to pull them out. You get 3 pulls each season.');st.pull=true;st.pulls=3;draw();msg('Tap the glowing lantana squares to pull them out. You get 3 pulls each season.')};
+  SIMS[id]=st;reset();
+}
+
+function drawDiff(){
+  const b=SIMS.beach,f=SIMS.forest;if(!b||!f)return;
+  const show=(st,g,r,word)=>{
+    $(g).innerHTML=st.cells.map(c=>`<i class="c ${c}"></i>`).join('');
+    const k=st.cfg.kinds(st.cells),cv=st.cfg.cover(st.cells);
+    const B=n=>`<strong>${n}</strong>`;
+    $(r).innerHTML=!st.season?'Not played yet.':st.cfg.plant==='vine'
+      ?`<p>${k?`${B(k)} new kind${k>1?"s":""} of plant${k>1?"s":""} moved in`:'No new plants have moved in yet'}</p><p>${cv?`They now cover ${B(cv+'%')} of the beach`:'The sand is still bare'}</p>`
+      :`<p>${k===4?`All ${B(4)} native kinds are still here`:k?`Only ${B(k)} of 4 native kinds survived`:`${B('None')} of the 4 native kinds survived`}</p><p>Native plants now cover ${B(cv+'%')} of the forest floor, down from 100%</p>`;
+  };
+  show(b,'mgB','resB','other plants');show(f,'mgF','resF','native plants');
+  $('cbB').style.width=(b.season?b.cfg.cover(b.cells):0)+'%';$('cbF').style.width=(f.season?f.cfg.cover(f.cells):0)+'%';
+  $('diffNote').textContent=b.season&&f.season?`After ${b.season} seasons on the beach and ${f.season} in the forest…`:'Play both games to see your results here.';
+}
+
+document.querySelectorAll('.box').forEach(makeSim);
+
+/* ---------- notify sign-up: opens the Wonder Yonder Google Form.
+   To pre-fill the email, set EMAIL_ENTRY to the form's field id (from "Get pre-filled link", e.g. "entry.123456789"). ---------- */
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfH6gsnvXv5sLpvi2VoC8dntR6D5SfAF8naWO-6dHmpm2VgfQ/viewform',EMAIL_ENTRY='entry.1406803363';
+$('nForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nEmail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('nNote').textContent='Please type your email address.';return}
+  const a=document.createElement('a');a.href=EMAIL_ENTRY?FORM_URL.replace(/viewform$/,'formResponse')+'?'+EMAIL_ENTRY+'='+encodeURIComponent(v)+'&submit=Submit':FORM_URL;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  if(EMAIL_ENTRY){$('nNote').textContent='Thanks!';$('nEmail').value='';return}
+  const done=ok=>$('nNote').textContent=ok?'Your email is copied. Paste it into the form that opened, then press Submit.':'Type your email into the form that opened, then press Submit.';
+  try{navigator.clipboard.writeText(v).then(()=>done(true),()=>done(false))}catch(err){done(false)}});
+/* ---------- end ---------- */
+$('bAgain').onclick=()=>{S={found:[],sprayed:false,place:0};$('fact').innerHTML=START;$('coverQ').textContent=Q0;$('bLook').classList.remove('nudge');drawEco();resetPlace();document.querySelectorAll('.box .rs').forEach(b=>b.click());go(0)};
+
+$('fact').innerHTML=START;drawEco();resetPlace();go(0);
+}
+</script>
+</body>
+</html>
