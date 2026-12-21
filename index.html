@@ -147,7 +147,7 @@ button.on{background:var(--brown);color:var(--mustard)}
 .hum{padding-bottom:14.6px}
 .hum .lbl{margin-bottom:6.3px}
 .hum p{margin:0!important}
-.sld{margin:10px 8px 0 0}
+.sld{margin:14px 8px 0 0}
 .sld input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;touch-action:none;cursor:grab}
 .sld input::-webkit-slider-runnable-track{height:2px;background:var(--brown)}
 .sld input::-moz-range-track{height:2px;background:var(--brown)}
@@ -164,9 +164,12 @@ button.on{background:var(--brown);color:var(--mustard)}
 .ticks span{flex:1;text-align:center;opacity:.7;transition:opacity .3s}
 .ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}
 .ticks span.on{opacity:1}
-.vcard{position:relative;z-index:1;align-self:flex-start;margin-left:17.7px;width:207.6px;background:var(--mustard);padding:13px 12px 14.7px 14px;font-size:13.3px;line-height:18px}
-.vcard b{display:block;font:400 9.5px/14px var(--hd);margin-bottom:5.3px}
-.vcard p{margin:0 0 8.7px;min-height:54px}
+.vcard{position:relative;z-index:1;align-self:flex-start;margin-left:17.7px;width:292px;max-width:calc(100% - 35.4px);background:#9fbda2;padding:12px 13.7px 15px;font-size:13.3px;line-height:18px}
+.vcard b{display:block;font:inherit;margin-bottom:2px}
+.vcard strong{display:block;font:400 var(--vt,14px)/20px var(--hd);letter-spacing:-.01em;margin-bottom:2px;animation:vpop .35s ease-out}
+@keyframes vpop{from{opacity:0;transform:translateY(4px)}}
+.hum .lbl{font-size:var(--hl,11.7px);line-height:15px}
+.vcard p{margin:0 0 8px;min-height:36px}
 .vcard button{width:117.3px}
 .nudge{animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(255,246,210,0);background:transparent}50%{box-shadow:0 0 0 3px rgba(255,246,210,.9),0 0 18px 6px rgba(255,236,170,.85);background:rgba(255,246,210,.35)}}
@@ -178,19 +181,19 @@ button.on{background:var(--brown);color:var(--mustard)}
     <div style="opacity:0"><img src="img/pur-meadow.webp" alt="" width="900" height="1951"><video class="pv" src="img/pur-meadow.mp4" muted loop playsinline preload="auto"></video></div>
   </div>
   <div class="panel top hum"><b class="lbl" id="humLbl">So, is it a weed?</b><p id="humTxt">Weed is not a biological category. It's a human one.</p>
-    <div class="sld"><div class="dhint" id="dragHint">Meet purslane. Drag the slider to move it around <span>→</span></div><input type="range" id="place" min="0" max="2" step="0.01" value="0" aria-label="Where is the purslane growing?" aria-valuetext="Cricket ground">
+    <div class="sld"><div class="dhint" id="dragHint" hidden>Drag the slider to move it around <span>→</span></div><input type="range" id="place" min="0" max="2" step="0.01" value="0" aria-label="Where is the purslane growing?" aria-valuetext="Cricket ground">
       <div class="ticks"><span>Cricket ground</span><span>Kitchen</span><span>Meadow</span></div></div>
   </div>
-  <div class="vcard" aria-live="polite"><b id="vTitle"></b><p id="vText"></p><button data-next id="humNext">Continue</button></div>
+  <div class="vcard" aria-live="polite"><b id="vWhere"></b><strong id="vTitle"></strong><p id="vText"></p><button data-next id="humNext">Continue</button></div>
 </section>
 
 <style>
 #kinds{background:#9dbba3 url(img/spread.webp) 50% 0/cover no-repeat;padding-top:max(20px,env(safe-area-inset-top))}
-.ktop{padding:12.3px 13.7px 12.7px;font-size:12.9px;letter-spacing:-.005em;line-height:15px;-webkit-text-stroke:.3px currentColor}
+.ktop{padding:12px 13.7px 11.7px;font-size:14.6px;letter-spacing:-.01em;line-height:19.7px;-webkit-text-stroke:.45px currentColor}
 .ktop p{margin:0!important}
 .kcard{position:absolute;z-index:1;left:18.3px;right:18.3px;max-width:600px;margin:0 auto;background:var(--mustard);padding:14px 13.7px 14px;font-size:13.3px;line-height:18px}
-.kcard b{display:block;font:400 9.5px/14px var(--hd);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4.6px}
-#kInv{top:22.1%}#kPio{top:43%}
+.kcard b{display:block;font:400 11.2px/15px var(--hd);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4.6px}
+#kInv{top:max(10.8%,calc(max(20px,env(safe-area-inset-top)) + 72px))}#kPio{top:43%}
 </style>
 <section class="pg" id="kinds">
   <div class="panel ktop"><p>Some plants spread fast. What matters is what they do next.</p></div>
@@ -462,9 +465,9 @@ $('bClear').onclick=()=>{
 
 /* ---------- one plant, three places ---------- */
 const PLACES=[
- {b:'Cricket ground',v:'Weed!',t:'Its fleshy stems creep across the outfield, so the groundskeeper pulls it out.',c:[241,236,175]},
- {b:'Kitchen',v:'Dinner!',t:'Cooked with dal, it becomes kulfa saag or paruppu keerai, and it is rich in omega-3s.',c:[159,189,162]},
- {b:'Meadow',v:'Home!',t:'Left to grow, its small yellow flowers feed bees, and birds eat its tiny seeds.',c:[113,119,89]}
+ {b:'Cricket ground',w:'On a cricket ground, Purslane is a',v:'Weed!',t:'Its fleshy stems creep across the outfield, so the groundskeeper pulls it out.',c:[241,236,175]},
+ {b:'Kitchen',w:'In a kitchen, Purslane is',v:'Food!',t:'Cooked with dal, it becomes kulfa saag or paruppu keerai, and it is rich in omega-3s.',c:[159,189,162]},
+ {b:'Meadow',w:'In a meadow, Purslane is a',v:'Home!',t:'Left to grow, its small yellow flowers feed bees, and birds eat its tiny seeds.',c:[113,119,89]}
 ];
 const sceneImgs=[...$('scene').children],slider=$('place'),ticks=[...document.querySelectorAll('.ticks span')];
 let seen=new Set();
@@ -473,7 +476,7 @@ function drawPlace(){
   sceneImgs.forEach((im,i)=>im.style.opacity=Math.max(0,1-Math.abs(v-i)));
   ticks.forEach((t,i)=>t.classList.toggle('on',i===n));
   slider.setAttribute('aria-valuetext',PLACES[n].b);
-  if(S.place!==n){S.place=n;if($('human').classList.contains('on'))edgesFor('human');$('vTitle').textContent=PLACES[n].v;$('vText').textContent=PLACES[n].t}
+  if(S.place!==n){S.place=n;if($('human').classList.contains('on'))edgesFor('human');$('vWhere').textContent=PLACES[n].w;const vt=$('vTitle');vt.textContent=PLACES[n].v;vt.style.animation='none';vt.offsetWidth;vt.style.animation='';$('vText').textContent=PLACES[n].t}
   seen.add(n);
   if(seen.size===3&&!$('humNext').dataset.done){$('humNext').dataset.done=1;$('humNext').classList.add('nudge')}
 }
