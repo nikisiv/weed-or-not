@@ -26,11 +26,7 @@ html{background:#a7946e}
 /* thin fixed strips at the screen edges: phone browsers tint their status bar and toolbar from these */
 #edgeT,#edgeB{position:fixed;left:0;right:0;height:2px;z-index:50;pointer-events:none;transition:background-color .3s}
 #edgeT{top:0}#edgeB{bottom:0}
-/* phones: let each slide's artwork run down behind the browser's bottom toolbar (--tb = the hidden strip), keeping buttons above it */
-:root{--tb:0px}
-html:not(.framed){--tb:max(0px,calc(100lvh - 100dvh))}
-html:not(.framed) #deck{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh}
-
+html:not(.framed) #deck{position:fixed;inset:0;height:auto}
 html.framed #edgeT,html.framed #edgeB{display:none}
 /* on tablets and computers, show the phone layout as a phone-sized screen, scaled to fit */
 html.framed,html.framed body{background:#211c17;overflow:hidden}
@@ -45,7 +41,7 @@ button:focus-visible{outline:3px solid var(--brown);outline-offset:3px}section:f
 button.on{background:var(--brown);color:var(--mustard)}
 .row{display:flex;flex-wrap:wrap;gap:17.5px}.row>button{flex:0 1 118px;min-width:118px}
 #deck{height:100vh;height:100dvh;position:relative}
-.pg{display:none;position:relative;height:100%;flex-direction:column;gap:12px;overflow:hidden;padding:max(23px,env(safe-area-inset-top)) 0 calc(max(17px,env(safe-area-inset-bottom)) + var(--tb));background:var(--tx,#a29a89) center/cover}
+.pg{display:none;position:relative;height:100%;flex-direction:column;gap:12px;overflow:hidden;padding:max(23px,env(safe-area-inset-top)) 0 max(17px,env(safe-area-inset-bottom));background:var(--tx,#a29a89) center/cover}
 .pg.on{display:flex;animation:fadein .5s}
 .ttl{position:relative;z-index:1;flex:none;background:var(--mustard);width:fit-content;min-width:188.3px;max-width:min(calc(100% - 64px),360px);margin:0 auto;padding:var(--tp) 14px var(--bp);text-align:center}
 .ttl p{margin:var(--sg) auto 0;max-width:142px;letter-spacing:var(--ls);font-size:9.2px;line-height:12.3px}
@@ -251,7 +247,7 @@ button.on{background:var(--brown);color:var(--mustard)}
 </section>
 
 <style>
-#diff{background:#a6c6ae;padding:max(20px,env(safe-area-inset-top)) 0 calc(max(19px,env(safe-area-inset-bottom)) + var(--tb));gap:0}
+#diff{background:#a6c6ae;padding:max(20px,env(safe-area-inset-top)) 0 max(19px,env(safe-area-inset-bottom));gap:0}
 #diff .ktop{margin-bottom:28px}
 .cmp{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10.4px;width:calc(100% - 30.6px);max-width:600px;margin:0 auto 25px}
 .cmp>div{background:#f6efdf;border-radius:4px;padding:10.7px 9.6px 23.3px 11px;display:flex;flex-direction:column}
