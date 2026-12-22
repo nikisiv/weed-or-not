@@ -144,7 +144,7 @@ button.on{background:var(--brown);color:var(--mustard)}
   <div class="fill"></div>
   <div class="panel">
     <div class="fact" id="fact" aria-live="polite"></div>
-    <div class="row"><button id="bClear">Spray the patch</button><button data-next>Continue</button></div>
+    <div class="row"><button id="bClear">Spray the patch</button><button data-next id="ecoNext" class="later">Continue</button></div>
   </div>
 </section>
 
@@ -183,7 +183,8 @@ button.on{background:var(--brown);color:var(--mustard)}
 .hum .lbl{font-size:var(--hl,11.7px);line-height:15px}
 .vcard p{margin:0 0 8px;min-height:36px}
 .vcard button{width:117.3px}
-.vcard button.later{display:none}
+.vcard button.later,#ecoNext.later{display:none}
+#ecoNext.arrive{animation:vpop .35s ease-out,nudge 1.3s ease-in-out .35s infinite}
 .vcard button.arrive{animation:vpop .35s ease-out,nudge 1.3s ease-in-out .35s infinite}
 .nudge{animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(255,246,210,0);background:transparent}50%{box-shadow:0 0 0 3px rgba(255,246,210,.9),0 0 18px 6px rgba(255,236,170,.85);background:rgba(255,246,210,.35)}}
@@ -477,6 +478,8 @@ function drawEco(){
   patch.querySelectorAll('.spot').forEach(b=>b.classList.toggle('found',S.found.includes(+b.dataset.i)));
   $('count').textContent=S.sprayed?0:S.found.length;
   $('bClear').textContent=S.sprayed?'Undo spray':'Spray the patch';
+  /* Continue appears once all 8 have been found */
+  const en=$('ecoNext');if(S.found.length>=8&&en.classList.contains('later')){en.classList.remove('later');en.classList.add('arrive')}
 }
 patch.addEventListener('click',e=>{
   const b=e.target.closest('.spot');if(!b)return;
@@ -486,7 +489,7 @@ patch.addEventListener('click',e=>{
   drawEco();
   if(isNew&&S.found.length===8&&!S.sprayed){const a=$('allFound'),p=$('pill');
     a.classList.remove('show');p.classList.remove('all');void a.offsetWidth;a.classList.add('show');p.classList.add('all');
-    document.querySelector('#eco [data-next]').classList.add('nudge')}
+}
 });
 $('bClear').onclick=()=>{
   S.sprayed=!S.sprayed;
@@ -666,7 +669,7 @@ $('nForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nEmail').
   const done=ok=>$('nNote').textContent=ok?'Your email is copied. Paste it into the form that opened, then press Submit.':'Type your email into the form that opened, then press Submit.';
   try{navigator.clipboard.writeText(v).then(()=>done(true),()=>done(false))}catch(err){done(false)}});
 /* ---------- end ---------- */
-$('bAgain').onclick=()=>{S={found:[],sprayed:false,place:0};$('allFound').classList.remove('show');$('pill').classList.remove('all');document.querySelector('#eco [data-next]').classList.remove('nudge');$('fact').innerHTML=START;$('coverQ').textContent=Q0;$('bLook').classList.remove('nudge');drawEco();resetPlace();document.querySelectorAll('.box .rs').forEach(b=>b.click());go(0)};
+$('bAgain').onclick=()=>{S={found:[],sprayed:false,place:0};$('allFound').classList.remove('show');$('pill').classList.remove('all');$('ecoNext').classList.remove('nudge','arrive');$('ecoNext').classList.add('later');$('fact').innerHTML=START;$('coverQ').textContent=Q0;$('bLook').classList.remove('nudge');drawEco();resetPlace();document.querySelectorAll('.box .rs').forEach(b=>b.click());go(0)};
 
 $('fact').innerHTML=START;drawEco();resetPlace();go(0);
 }
