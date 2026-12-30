@@ -258,6 +258,31 @@ button.on{background:var(--brown);color:var(--mustard)}
 .c.sapling{background:radial-gradient(circle,#b7d48a 0 16%,transparent 19%),#2e5a2c}
 .c.lantana{background:radial-gradient(circle at 32% 35%,#e5532d 0 14%,transparent 17%),radial-gradient(circle at 68% 64%,#f0a52c 0 14%,transparent 17%),#25331f}
 .c.soil{background:#7d4b37}
+.c.lost{background:repeating-linear-gradient(160deg,#c9d6d4 0 3px,#b3c5c3 3px 6px);opacity:.75}
+.c.sprout{background:radial-gradient(circle,#f0a52c 0 15%,transparent 18%),#6f7f34}
+.c.drop{animation:pop .45s,drop 1.6s ease-out}
+@keyframes drop{0%{box-shadow:0 0 0 0 rgba(229,83,45,.9)}60%{box-shadow:0 0 0 9px rgba(229,83,45,0)}100%{box-shadow:none}}
+.pulling .grid .c.sprout{animation:tapme 1.1s ease-in-out infinite;cursor:pointer}
+.msg b{font:400 10.5px/18px var(--hd);text-transform:uppercase;margin-right:3px}
+.msg em{font-style:normal;font-weight:700;white-space:nowrap}
+.tok{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;padding:3px 8px;border-radius:12px}
+.tok:empty{display:none}
+.pips{display:flex;gap:3px}.pips i{width:10px;height:10px;border-radius:50%;background:#5e9a3b;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15)}
+.tok.pull .pips i{background:#ad745f}.pips i.used{background:#e6dcc4}
+.tok.pull{background:#f1dccf}
+.tok.beckon{animation:beckon 1.1s ease-out 3}
+.stars{color:#c9962f;letter-spacing:1px;font-size:15px}
+.shx b{font-weight:700}
+/* season banner */
+.stoast{position:absolute;z-index:5;left:0;right:0;margin:0 auto;top:44%;width:min(260px,calc(100% - 70px));translate:0 -50%;background:var(--mustard);color:var(--brown);text-align:center;padding:13px 14px 14px;border-radius:4px;box-shadow:0 0 0 4px rgba(246,239,223,.9),0 10px 34px rgba(0,0,0,.3);pointer-events:none;animation:stIn 1.7s ease-out forwards}
+.stoast small{display:block;font-size:12px;line-height:16px;margin-bottom:2px}
+.stoast b{display:block;font:400 17px/23px var(--hd);letter-spacing:-.01em}
+.stoast span{display:block;font-size:13px;line-height:17px;margin-top:6px}
+.stoast .stars.big{font-size:30px;line-height:34px;color:#7d4b37;margin-top:4px}
+.stoast:not(.end){animation-duration:1.5s}
+.stoast.end{animation:stIn 3.6s ease-out forwards;width:min(290px,calc(100% - 50px))}
+@keyframes stIn{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.07)}16%{transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.stoast,.stoast.end{animation:afFade 1.7s linear forwards}}
 .c.pop{animation:pop .45s}
 @keyframes pop{50%{transform:scale(1.25)}}
 .key{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:var(--soft);min-height:18px}
@@ -280,7 +305,7 @@ button.on{background:var(--brown);color:var(--mustard)}
 </section>
 
 <section class="pg sim" id="forest">
-  <div class="box" data-sim="forest" data-title="Set lantana loose" data-label="See results"></div>
+  <div class="box" data-sim="forest" data-title="Lantana invades" data-label="See results"></div>
 </section>
 
 <style>
@@ -296,6 +321,7 @@ button.on{background:var(--brown);color:var(--mustard)}
 .mini{width:min(148px,100cqw,100cqh);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2.5px}
 .mini i{aspect-ratio:1;border-radius:25%}
 .res{font-size:13.3px;line-height:18px;color:var(--brown);min-height:90px}
+.res .stars{font-size:17px;margin:0 0 4px}
 .res p{margin:0 0 8.6px}
 .res strong{font-weight:400;-webkit-text-stroke:.55px currentColor}
 .clab{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:10px;font-size:9.3px;line-height:12px;color:var(--brown);-webkit-text-stroke:.35px currentColor;letter-spacing:.005em}
@@ -537,108 +563,167 @@ const snap=()=>{const from=+slider.value,to=Math.round(from),t0=performance.now(
 slider.addEventListener('change',snap);slider.addEventListener('pointerup',snap);
 function resetPlace(){$('dragHint').classList.remove('gone');slider.parentNode.classList.add('hinting');seen=new Set();slider.value=0;S.place=-1;delete $('humNext').dataset.done;$('humNext').classList.remove('nudge','arrive');$('humNext').classList.add('later');drawPlace()}
 
-/* ---------- simulations ---------- */
-const W=8,R=8,N=W*R;
-const NAMES={sand:'Bare sand',vine:"Goat's-foot vine",grass:'Grass',herb:'Wildflower',shrub:'Shrub',sapling:'Sapling',lantana:'Lantana',soil:'Bare soil'};
-const NATIVE=['grass','herb','shrub','sapling'];
+/* ---------- simulations: two 6-season missions ---------- */
+const W=8,R=8,N=W*R,MAXS=6;
+const NAMES={sand:'Bare sand',vine:"Goat's-foot vine",grass:'Grass',herb:'Wildflower',shrub:'Shrub',sapling:'Sapling',lantana:'Lantana',sprout:'Young lantana',soil:'Bare soil',lost:'Blown away'};
+const NATIVE=['grass','herb','shrub','sapling'],NEWK=['grass','herb','shrub'];
+const KNAME={grass:'Grass',herb:'Wildflowers',shrub:'Shrubs',sapling:'Saplings'};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const wpick=()=>{const r=Math.random();return r<.35?'grass':r<.5?'herb':r<.85?'shrub':'sapling'};
 const nb=i=>{const x=i%W,y=(i/W)|0,o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(y>0)o.push(i-W);if(y<R-1)o.push(i+W);return o};
 const count=(a,k)=>a.filter(c=>c===k).length;
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
 const CFG={
  beach:{
-  plantOn:['sand'],plant:'vine',
+  plantOn:['sand'],plant:'vine',tok:'Vines',
   init:()=>Array(N).fill('sand'),
-  intro:"A cyclone left this beach bare, and the wind is blowing the sand away. Tap 3 squares to plant Goat's-foot vine.",
-  idle:'Nothing holds the sand, so more of it blows away. Plant some vine first!',
-  kinds:a=>['grass','herb','shrub'].filter(k=>a.includes(k)).length,
-  cover:a=>Math.round(a.filter(c=>['grass','herb','shrub'].includes(c)).length/N*100),
-  meter:a=>{const v=Math.round(count(a,'sand')/N*100);return{l:'Bare sand',v,c:'#c9962f'}},
-  step(a,s){const n=a.slice();a.forEach((c,i)=>{
-    if(c==='sand'&&nb(i).some(j=>a[j]==='vine')&&Math.random()<.55)n[i]='vine';
-    if(c==='vine'&&s>2&&nb(i).every(j=>a[j]!=='sand')&&Math.random()<.24)n[i]=pick(['grass','herb','shrub']);
-  });return n},
-  say(a,s){const bare=count(a,'sand');return s<3?'The vine creeps over the sand. Its long runners and roots hold it in place.':bare>N*.3?'The sand is getting covered. Once it stops moving, other plants can settle in.':'Grasses, wildflowers and shrubs are back. A pioneer heals the land, then shares it.'}
+  intro:"Mission: heal this cyclone-hit beach in 6 seasons. Bare sand blows away! Tap 3 squares to plant Goat's-foot vine.",
+  idle:"Plant at least one vine first. Without plants, nothing holds the sand.",
+  kinds:a=>NEWK.filter(k=>a.includes(k)).length,
+  cover:a=>Math.round(a.filter(c=>NEWK.includes(c)).length/N*100),
+  meters:a=>[{l:'Sand saved',v:Math.round((N-count(a,'lost'))/N*100),c:'#caab6a',pct:1},{l:'New plant kinds',v:NEWK.filter(k=>a.includes(k)).length,max:3,c:'#9fbda2'}],
+  step(a,s){
+    const n=a.slice(),ev={lost:0,arr:{}};
+    /* 1. the vine creeps over neighbouring sand */
+    a.forEach((c,i)=>{if(c==='sand'&&nb(i).some(j=>a[j]==='vine')&&Math.random()<.55)n[i]='vine'});
+    /* 2. wind blows away up to 4 squares of exposed sand (nothing growing next to it) */
+    const exp=shuffle(n.map((c,i)=>c==='sand'&&nb(i).every(j=>n[j]==='sand'||n[j]==='lost')?i:-1).filter(i=>i>=0));
+    exp.slice(0,4).forEach(i=>{n[i]='lost';ev.lost++});
+    /* 3. newcomers settle where the vine has held the sand still */
+    const plan={2:{grass:5},3:{herb:4,grass:3},4:{shrub:4,herb:3,grass:2},5:{shrub:4,herb:3,grass:3},6:{shrub:3,herb:3,grass:3}}[s]||{};
+    for(const k in plan){
+      const ok=shuffle(n.map((c,i)=>c==='vine'&&nb(i).filter(j=>n[j]!=='sand'&&n[j]!=='lost').length>=2?i:-1).filter(i=>i>=0));
+      ok.slice(0,plan[k]).forEach(i=>{n[i]=k;ev.arr[k]=(ev.arr[k]||0)+1});
+    }
+    return {cells:n,ev}},
+  event(a,s,ev,prev){
+    const blew=ev.lost?` ${ev.lost} square${ev.lost>1?'s':''} of bare sand blew away.`:' No sand blew away this season!';
+    const got=k=>ev.arr[k];
+    if(s===1)return{t:'The vine spreads!',m:'Its runners crawl over the sand and its roots grip it.'+blew};
+    if(s===2)return got('grass')?{t:'Grass moves in!',m:'The vine stopped the sand moving, so grass seeds can finally stay.'+blew}:{t:'Too windy for grass',m:'The sand is still moving. Plant your vine next to other vines to hold more of it.'+blew};
+    if(s===3)return got('herb')?{t:'Wildflowers bloom!',m:'Old vine leaves rot into a thin layer of soil. Now flowers can grow, and bees follow.'+blew}:{t:'Still too bare',m:'Flowers need soil, and soil needs plants holding the sand. Keep planting vine!'+blew};
+    if(s===4)return got('shrub')?{t:'Shrubs take root!',m:'Their deep roots hold the dune even tighter. Crabs and birds shelter here.'+blew}:{t:'Waiting for shrubs',m:'Shrubs need a dune that stays put. More vine will help.'+blew};
+    if(s===5)return{t:'The pioneer steps back',m:'Taller plants shade the vine and it shrinks. Its job was to heal the sand, then make room.'+blew};
+    return null},
+  score(a){const k=NEWK.filter(x=>a.includes(x)).length,saved=(N-count(a,'lost'))/N;return Math.max(0,Math.min(3,k-(saved<.7?1:0)))},
+  end(a,n){const saved=Math.round((N-count(a,'lost'))/N*100),k=NEWK.filter(x=>a.includes(x)).length;
+    return{t:n===3?'Beach healed!':n?'Beach recovering':'Beach lost',
+      m:`${k} new kind${k===1?'':'s'} of plant moved in and ${saved}% of the sand was saved. A pioneer heals the land first, then makes room for others.`}}
  },
  forest:{
-  plantOn:NATIVE,plant:'lantana',
-  init:()=>Array.from({length:N},()=>pick(NATIVE)),
-  intro:'A healthy forest floor. Lantana was brought to India as a garden hedge. Tap 3 squares to plant lantana.',
-  idle:'The forest is fine on its own. Plant some lantana to see what an invasive does.',
+  plantOn:NATIVE,plant:'lantana',tok:'Pulls',
+  init:()=>Array.from({length:N},wpick),
+  intro:'Lantana came to India as a pretty garden hedge. Tap 3 squares to plant it, then see what it does to this forest.',
+  idle:'Plant at least one lantana first to see what an invasive does.',
   kinds:a=>NATIVE.filter(k=>a.includes(k)).length,
   cover:a=>Math.round(a.filter(c=>NATIVE.includes(c)).length/N*100),
-  meter:a=>{const v=Math.round(100-count(a,'lantana')/N*100);return{l:'Light on ground',v,c:'#e2b024'}},
-  step(a,s,pull){const n=a.slice(),sens={herb:.55,sapling:.55,grass:.35,shrub:.28};
-    a.forEach((c,i)=>{
-      const L=nb(i).filter(j=>a[j]==='lantana').length;
-      if(sens[c]&&L&&Math.random()<sens[c]*(.6+.3*L))n[i]='lantana';
-      if(c==='soil')n[i]=Math.random()<(nb(i).some(j=>NATIVE.includes(a[j]))?.55:.2)?pick(NATIVE):'soil';
-    });
-    if(n.includes('lantana')&&Math.random()<.7){const f=n.map((c,i)=>NATIVE.includes(c)?i:-1).filter(i=>i>=0);if(f.length)n[pick(f)]='lantana'}
-    return n},
-  say(a,s,pull){const L=count(a,'lantana');
-    if(pull)return L===0?'Cleared! Natives are filling the gaps. Real crews return for years as birds drop new seeds.':'New season, 3 new pulls. The lantana grew back, so keep pulling!';
-    if(s===3)return 'Lantana is taking over the forest. Tap Pull it out to fight back!';
-    return L<N*.35?'Lantana pushes into its neighbours, and birds eat its berries and drop the seeds deeper in.':L<N*.75?'Thickets form. Less light reaches the ground, and wildflowers and saplings vanish first.':'A lantana thicket. Few natives are left and nothing grows in its shade. It took the space and kept it.'}
+  meters:a=>[{l:'Native forest',v:Math.round(a.filter(c=>NATIVE.includes(c)).length/N*100),c:'#e2b024',pct:1},{l:'Native plant kinds',v:NATIVE.filter(k=>a.includes(k)).length,max:4,c:'#9fbda2'}],
+  step(a,s){
+    const before=NATIVE.filter(k=>a.includes(k)),sens={herb:.38,sapling:.38,grass:.24,shrub:.17},ev={birds:[],lostK:[]};
+    const n=a.map(c=>c==='sprout'?'lantana':c),m=n.slice();
+    /* grown lantana shades out its neighbours */
+    n.forEach((c,i)=>{if(c==='lantana')nb(i).forEach(j=>{if(sens[n[j]]&&Math.random()<sens[n[j]])m[j]='sprout'})});
+    /* birds eat the berries and drop seeds far away */
+    const mat=count(n,'lantana'),birds=mat?Math.floor((mat+3)/5):0;
+    for(let b=0;b<birds;b++){const f=m.map((c,i)=>NATIVE.includes(c)&&nb(i).every(j=>n[j]!=='lantana')?i:-1).filter(i=>i>=0);if(f.length){const i=pick(f);m[i]='sprout';ev.birds.push(i)}}
+    /* pulled patches: natives fill back in from their neighbours */
+    n.forEach((c,i)=>{if(c==='soil')m[i]=Math.random()<(nb(i).some(j=>NATIVE.includes(n[j]))?.6:.2)?wpick():'soil'});
+    ev.lostK=before.filter(k=>!m.includes(k));
+    return {cells:m,ev}},
+  event(a,s,ev,prev){
+    const L=a.filter(c=>c==='lantana'||c==='sprout').length,P=prev.filter(c=>c==='lantana'||c==='sprout').length,d=L-P;
+    const grew=d>0?` +${d} lantana this season.`:d<0?` Lantana is shrinking: ${-d} fewer this season!`:'';
+    if(s===1)return{t:"It's escaping!",m:'Lantana is spreading into the forest. You are the forest ranger now: tap lantana to pull it out. 3 pulls every season.'};
+    if(ev.lostK.length)return{t:`${ev.lostK.map(k=>KNAME[k]).join(' and ')} ${ev.lostK.length>1?'are':'are'} gone!`,m:'Lantana grows thick and blocks the light. Small plants under it die first.'};
+    if(!L)return{t:'Cleared… for now',m:'No lantana left! But its seeds can lie in the soil for years. Keep watching.'};
+    if(s===2&&ev.birds.length)return{t:'Birds spread it!',m:`Birds ate the berries and dropped seeds far away (see the red rings).${grew}`};
+    if(s<=3)return{t:'It makes shade',m:`Lantana grows thick and blocks the light, so the small plants around it give up.${grew}`};
+    if(s===4)return{t:'It never stops',m:`Every bush keeps pushing into its neighbours, and birds keep moving the seeds.${grew} Don't skip a season!`};
+    return d>0?{t:"It's winning!",m:`Lantana grows faster than 3 pulls a season can remove.${grew} One season left.`}:{t:"You're holding it back",m:`Good pulling!${grew} One season left.`}},
+  score(a){const k=NATIVE.filter(x=>a.includes(x)).length,L=a.filter(c=>c==='lantana'||c==='sprout').length;return k===4&&L<=4?3:k>=3&&L<=16?2:k>=2?1:0},
+  end(a,n){const L=Math.round(a.filter(c=>c==='lantana'||c==='sprout').length/N*100);
+    return n===3?{t:'Forest saved!',m:'But it took pulling every single season. An invasive never stops on its own.'}
+      :n===2?{t:'Held back, for now',m:`Lantana still covers ${L}% and will keep coming back. Once an invasive is in, it is very hard to get out.`}
+      :{t:'Lantana took over',m:`It now covers ${L}% of the forest. An invasive spreads faster than it can be pulled, and keeps the space for itself.`}}
  }
 };
 
-const SIMS={};
+const SIMS={};window.SIMS=SIMS;window.nb=nb;
 function makeSim(box){
-  const id=box.dataset.sim,cfg=CFG[id];
+  const id=box.dataset.sim,cfg=CFG[id],F=id==='forest';
   box.innerHTML=`<div class="bt"><h3>${box.dataset.title}</h3></div>
-  <div class="sh"><span class="shx"></span>${id==='forest'?'<button class="pl" hidden>Pull it out</button>':''}</div>
+  <div class="sh"><span class="shx"></span><span class="tok"></span></div>
   <p class="msg" aria-live="polite"></p><div class="gw"><div class="grid"></div></div><div class="key"></div>
   <div class="meters"><div class="m"><span class="ml"></span><strong class="mv"></strong><div class="bar"><i class="mb"></i></div></div>
-  <div class="m">${id==='beach'?'Other plant kinds':'Native plant kinds'}<strong class="kv"></strong><div class="bar"><i class="kb" style="background:#9fbda2"></i></div></div></div>
+  <div class="m"><span class="kl"></span><strong class="kv"></strong><div class="bar"><i class="kb"></i></div></div></div>
   <div class="ctl"><button class="nx">Next Season</button><button data-next>${box.dataset.label}</button><button class="rs" aria-label="Start again" title="Start again"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-  const q=s=>box.querySelector(s),g=q('.grid');
-  const st={cells:[],season:0,seeds:3,pull:false,pulls:3,cfg};
-  const msg=t=>{const m=q('.msg');m.textContent=t;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')};
-  function draw(){
+  const q=s=>box.querySelector(s),g=q('.grid'),pg=box.closest('.pg');
+  const st={cells:[],season:0,seeds:3,pulls:0,done:false,stars:0,cfg};
+  const msg=(t,html)=>{const m=q('.msg');m[html?'innerHTML':'textContent']=t;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')};
+  const ranger=()=>F&&st.season>0&&!st.done;
+  function draw(fresh){
     const a=st.cells;
     if(g.children.length!==N)g.innerHTML=a.map((_,i)=>`<button class="c" data-i="${i}"></button>`).join('');
     [...g.children].forEach((b,i)=>{const c=a[i];if(b.dataset.s!==c){b.className='c '+c+(b.dataset.s?' pop':'');b.dataset.s=c}b.setAttribute('aria-label',NAMES[c])});
+    (fresh||[]).forEach(i=>g.children[i].classList.add('drop'));
     q('.key').innerHTML=[...new Set(a)].map(c=>`<span><i class="c ${c}"></i>${NAMES[c]}</span>`).join('');
-    const m=cfg.meter(a),k=cfg.kinds(a);
-    q('.ml').textContent=m.l;q('.mv').textContent=m.v+'%';q('.mb').style.width=m.v+'%';q('.mb').style.background=id==='beach'?'#caab6a':'#e2b024';
-    q('.kv').textContent=k;q('.kb').style.width=Math.min(100,k/4*100)+'%';
-    q('.shx').textContent=`Season ${st.season} | `+(st.pull?`Pulls Left: ${st.pulls}`:`${id==='beach'?'Vines':'Lantana'} Left: ${st.seeds}`);
-    const pl=q('.pl');if(pl){pl.hidden=st.season<3&&!st.pull;pl.classList.toggle('on',st.pull);pl.textContent=st.pull?'Pulling':'Pull it out';pl.setAttribute('aria-pressed',st.pull)}
-    box.classList.toggle('pulling',st.pull&&st.pulls>0&&a.includes('lantana'));
+    const [m1,m2]=cfg.meters(a);
+    q('.ml').textContent=m1.l;q('.mv').textContent=m1.v+'%';q('.mb').style.width=m1.v+'%';q('.mb').style.background=m1.c;
+    q('.kl').textContent=m2.l;q('.kv').textContent=m2.v;q('.kb').style.width=m2.v/m2.max*100+'%';q('.kb').style.background=m2.c;
+    q('.shx').innerHTML=st.done?`Done! <span class="stars">${stars(st.stars)}</span>`:`Season <b>${st.season}</b> of ${MAXS}`;
+    const n=ranger()?st.pulls:(!F||st.season===0)&&!st.done?st.seeds:0,show=!st.done&&(ranger()||!F||st.season===0);
+    q('.tok').innerHTML=show?`${ranger()?'Pulls':cfg.tok} <span class="pips">${'<i></i>'.repeat(n)}${'<i class="used"></i>'.repeat(Math.max(0,(ranger()?3:Math.max(3,st.seeds))-n))}</span>`:'';
+    q('.tok').classList.toggle('pull',ranger());
+    box.classList.toggle('pulling',ranger()&&st.pulls>0);
+    q('.nx').hidden=st.done;q('[data-next]').classList.toggle('nudge',st.done);
     drawDiff();
   }
-  function reset(){if(typeof stopCall==='function')stopCall();st.cells=cfg.init();st.season=0;st.seeds=3;st.pull=false;st.pulls=3;st.k0=cfg.kinds(st.cells);st.c0=cfg.cover(st.cells);g.innerHTML='';draw();msg(cfg.intro)}
+  function reset(){stopCall();st.cells=cfg.init();st.season=0;st.seeds=3;st.pulls=0;st.done=false;st.stars=0;st.k0=cfg.kinds(st.cells);st.c0=cfg.cover(st.cells);g.innerHTML='';draw();msg(cfg.intro)}
   g.addEventListener('click',e=>{
-    const b=e.target.closest('.c');if(!b)return;const i=+b.dataset.i,c=st.cells[i];
-    if(st.pull){
-      if(c!=='lantana')return msg(st.pulls?'Tap a glowing lantana square to pull it out.':'No pulls left. Press Next Season, then keep pulling!');
-      if(!st.pulls)return msg("No pulls left. Press Next Season, then keep pulling!");
-      st.cells[i]='soil';st.pulls--;draw();
-      return msg(!st.cells.includes('lantana')?'You pulled the last one! Press Next Season to see if it stays gone.':st.pulls?`Pulled! ${st.pulls} more this season.`:'No pulls left. Press Next Season, then keep pulling. Lantana grows back!');
+    const b=e.target.closest('.c');if(!b||st.done)return;const i=+b.dataset.i,c=st.cells[i];
+    if(ranger()){
+      if(c!=='lantana'&&c!=='sprout')return msg(st.pulls?'Tap a glowing lantana square to pull it out.':'No pulls left. Press Next Season to get 3 more.');
+      if(!st.pulls)return msg('No pulls left. Press Next Season to get 3 more.');
+      st.cells[i]='soil';st.pulls--;stopBeckon();draw();
+      const L=st.cells.filter(x=>x==='lantana'||x==='sprout').length;
+      return msg(!L?'You pulled the last one! Press Next Season to see if it stays gone.':st.pulls?`Pulled! ${st.pulls} more this season. ${L} lantana left.`:`No pulls left. ${L} lantana left. Press Next Season.`);
     }
-    if(!cfg.plantOn.includes(c))return msg(st.seeds?(id==='beach'?'Tap a bare sand square to plant a vine.':'Tap a square without lantana to plant it.'):'Nothing left to plant. Press Next Season and watch.');
-    if(!st.seeds)return msg('Nothing left to plant. Press Next season and watch.');
+    if(!st.seeds)return msg(F?'Press Next Season to see what happens.':'No vines left to plant. Press Next Season. You get 1 more each season.');
+    if(!cfg.plantOn.includes(c))return msg(F?'Tap a square without lantana to plant it.':'Tap a bare sand square to plant a vine.');
     st.cells[i]=cfg.plant;st.seeds--;draw();
+    msg(st.seeds?`${st.seeds} more to plant.`:F?'Now press Next Season and watch.':'Now press Next Season and watch.');
   });
   q('.nx').onclick=()=>{
-    if(!st.cells.includes(cfg.plant)&&!st.pull)return msg(cfg.idle);
-    st.season++;st.cells=cfg.step(st.cells,st.season,st.pull);st.pulls=3;draw();msg(cfg.say(st.cells,st.season,st.pull));
-    if(id==='forest'&&st.season===3&&!st.pull)callPull();
+    if(st.done)return;
+    if(st.season===0&&!st.cells.includes(cfg.plant))return msg(cfg.idle);
+    st.season++;const prev=st.cells.slice(),r=cfg.step(st.cells,st.season);st.cells=r.cells;
+    if(F)st.pulls=st.season<MAXS?3:0;else st.seeds+=st.season<MAXS?1:0;
+    if(st.season>=MAXS){st.done=true;st.stars=cfg.score(st.cells);draw(r.ev.birds);const e=cfg.end(st.cells,st.stars);
+      msg(`<b>${e.t}</b> ${e.m}`,1);toast(`<b>${e.t}</b><span class="stars big">${stars(st.stars)}</span><span>${e.m.split('. ').pop()}</span>`,'end');return}
+    draw(r.ev.birds);const e=cfg.event(st.cells,st.season,r.ev,prev);
+    msg(`<b>${e.t}</b> ${e.m}${!F&&st.season<MAXS?' <em>+1 vine to plant.</em>':''}`,1);
+    if(F&&st.season===1)callPull(e);else toast(`<small>Season ${st.season}</small><b>${e.t}</b>`);
   };
   q('.rs').onclick=reset;
-  /* flash a message mid-screen, then fly it to the Pull button so eyes follow it there */
-  var pcT;
-  function stopCall(){(pcT||[]).forEach(clearTimeout);pcT=[];const c=box.closest('.pg').querySelector('.pullcall');if(c)c.remove();const p=q('.pl');if(p)p.classList.remove('beckon')}
-  function callPull(){stopCall();pcT=pcT||[];const pg=box.closest('.pg'),p=q('.pl');if(!p)return;
+  /* season banner: pops up mid-screen for a moment */
+  let tT=[];
+  function toast(html,kind){pg.querySelectorAll('.stoast').forEach(x=>x.remove());const t=document.createElement('div');t.className='stoast'+(kind?' '+kind:'');t.setAttribute('role','status');t.innerHTML=html;pg.appendChild(t);
+    if(kind!=='end'){const mr=q('.msg').getBoundingClientRect(),pr=pg.getBoundingClientRect(),k=(typeof K==='number'&&K)||1;t.style.top=((mr.top+mr.height/2)-pr.top)/k+'px'}
+    tT.push(setTimeout(()=>t.remove(),kind==='end'?3600:1500))}
+  /* season 1 of the forest: flash the ranger message, then fly it to the Pulls counter */
+  let pcT=[];
+  function stopBeckon(){const t=q('.tok');if(t)t.classList.remove('beckon')}
+  function stopCall(){pcT.forEach(clearTimeout);tT.forEach(clearTimeout);pcT=[];tT=[];pg.querySelectorAll('.pullcall,.stoast').forEach(c=>c.remove());stopBeckon()}
+  function callPull(e){stopCall();const p=q('.tok');
     const c=document.createElement('div');c.className='pullcall';c.setAttribute('role','status');
-    c.innerHTML='<b>Time to pull!</b><span>Lantana is taking over. Tap <strong>Pull it out</strong> at the top of the game.</span>';
+    c.innerHTML=`<b>${e.t}</b><span>You're the forest ranger now. Tap lantana to pull it out: <strong>3 pulls</strong> every season.</span>`;
     pg.appendChild(c);void c.offsetWidth;c.classList.add('show');
     pcT.push(setTimeout(()=>{const a=c.getBoundingClientRect(),b=p.getBoundingClientRect(),k=(typeof K==='number'&&K)||1;
       c.style.setProperty('--dx',((b.left+b.width/2)-(a.left+a.width/2))/k+'px');c.style.setProperty('--dy',((b.top+b.height/2)-(a.top+a.height/2))/k+'px');
-      c.classList.remove('show');c.classList.add('fly')},1900));
-    pcT.push(setTimeout(()=>{c.remove();p.classList.add('beckon')},2600))}
-  const pl=q('.pl');if(pl)pl.onclick=()=>{stopCall();if(st.pull)return msg('Tap the glowing lantana squares to pull them out. You get 3 pulls each season.');st.pull=true;st.pulls=3;draw();msg('Tap the glowing lantana squares to pull them out. You get 3 pulls each season.')};
+      c.classList.remove('show');c.classList.add('fly')},2100));
+    pcT.push(setTimeout(()=>{c.remove();p.classList.add('beckon')},2800))}
   SIMS[id]=st;reset();
 }
 
@@ -648,9 +733,9 @@ function drawDiff(){
     $(g).innerHTML=st.cells.map(c=>`<i class="c ${c}"></i>`).join('');
     const k=st.cfg.kinds(st.cells),cv=st.cfg.cover(st.cells);
     const B=n=>`<strong>${n}</strong>`;
-    $(r).innerHTML=!st.season?'Not played yet.':st.cfg.plant==='vine'
+    $(r).innerHTML=(st.done?`<p class="stars">${stars(st.stars)}</p>`:'')+(!st.season?'Not played yet.':st.cfg.plant==='vine'
       ?`<p>${k?`${B(k)} new kind${k>1?"s":""} of plant${k>1?"s":""} moved in`:'No new plants have moved in yet'}</p><p>${cv?`They now cover ${B(cv+'%')} of the beach`:'The sand is still bare'}</p>`
-      :`<p>${k===4?`All ${B(4)} native kinds are still here`:k?`Only ${B(k)} of 4 native kinds survived`:`${B('None')} of the 4 native kinds survived`}</p><p>Native plants now cover ${B(cv+'%')} of the forest floor, down from 100%</p>`;
+      :`<p>${k===4?`All ${B(4)} native kinds are still here`:k?`Only ${B(k)} of 4 native kinds survived`:`${B('None')} of the 4 native kinds survived`}</p><p>Native plants now cover ${B(cv+'%')} of the forest floor, down from 100%</p>`);
   };
   show(b,'mgB','resB','other plants');show(f,'mgF','resF','native plants');
   const cb=b.season?b.cfg.cover(b.cells):0,cf=f.season?f.cfg.cover(f.cells):0;$('cbB').style.width=cb+'%';$('cbF').style.width=cf+'%';$('cvB').textContent=b.season?cb+'%':'–';$('cvF').textContent=f.season?cf+'%':'–';
